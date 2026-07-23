@@ -1,0 +1,42 @@
+services:
+  fastapi-app:
+    build: .
+    # Use 'expose' instead of 'ports' for internal-only scaling.
+    # This prevents host-port collision and only opens 5000 to the Docker network (NGINX).
+    expose:
+      - "5000"
+    environment:
+      - TRANSFORMERS_CACHE=/tmp/huggingface_cache
+      - HF_HOME=/tmp/huggingface_cache
+    volumes:
+      - ./.aws:/root/.aws:ro
+    
+    # Add a healthcheck so Docker knows when FastAPI is ACTUALLY ready
+    healthcheck:
+      # Swapped localhost for 127.0.0.1 for better Docker networking reliability
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/')"]
+      interval: 30s        # Check every 30 seconds instead of every 10
+      timeout: 10s
+      retries: 5
+      start_period: 600s   # A massive 5-minute grace period to guarantee the models load!
+
+  streamlit-app:
+    build:
+      context: .
+      dockerfile: Dockerfile.streamlit
+    ports:
+      - "8501:8501" # Este es el que expones a tu navegador local
+    depends_on:
+      fastapi-app:
+        condition: service_healthy
+
+  nginx:
+    build:
+      context: .
+      dockerfile: Dockerfile.nginx
+    depends_on:
+      fastapi-app:
+        # Change this to wait for the healthcheck to pass, not just for the container to start
+        condition: service_healthy
+    ports:
+      - "80:80"

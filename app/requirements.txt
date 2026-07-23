@@ -1,0 +1,10 @@
+torch==2.3.1
+torchvision==0.18.1
+transformers==4.43.3
+fastapi==0.111.1
+uvicorn==0.30.4
+accelerate==0.33.0
+pillow==10.4.0
+protobuf==3.20.0
+jinja2==3.1.4
+boto3==1.34.149

@@ -1,0 +1,24 @@
+FROM python:3.11-slim
+
+# 1. Cambiamos el directorio a una carpeta neutra (la raíz de tu proyecto dentro del contenedor)
+WORKDIR /workspace
+
+# OBLIGAMOS a Python a buscar módulos desde la raíz del workspace
+ENV PYTHONPATH="/workspace"
+
+# 2. Instalamos dependencias del sistema (movido arriba por buenas prácticas de caché)
+RUN apt-get update && apt-get install -y curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# 3. Copiamos e instalamos los requerimientos
+COPY ./main/requirements.txt /workspace/
+RUN pip install --no-cache-dir -r requirements.txt
+
+# 4. EL CAMBIO CLAVE: Copiamos AMBAS carpetas
+COPY ./app /workspace/app
+COPY ./main /workspace/main
+
+EXPOSE 8501 
+
+# 5. Ejecutamos Streamlit apuntando a la ruta correcta
+CMD ["streamlit", "run", "main/main.py", "--server.port=8501", "--server.address=0.0.0.0"]
