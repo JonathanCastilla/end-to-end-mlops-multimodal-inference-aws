@@ -1,4 +1,4 @@
-# Multimodal Inference AWS Serving: End-to-end Pipelin, NLP & Vision Transformers
+# Multimodal Inference AWS Serving: End-to-end Pipeline, NLP & Vision Transformers
 
 ![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)
 ![FastAPI](https://img.shields.io/badge/FastAPI-005571?style=flat&logo=fastapi)
